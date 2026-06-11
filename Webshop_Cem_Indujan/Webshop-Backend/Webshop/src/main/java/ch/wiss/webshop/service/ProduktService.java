@@ -10,6 +10,8 @@ import ch.wiss.webshop.model.Kategorie;
 import ch.wiss.webshop.model.Produkt;
 import ch.wiss.webshop.repository.KategorieRepository;
 import ch.wiss.webshop.repository.ProduktRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 
 /**
@@ -25,6 +27,10 @@ public class ProduktService {
 
     @Autowired
     private KategorieRepository kategorieRepository;
+
+    // VULNERABILITY: EntityManager für unsichere native Queries
+    @PersistenceContext
+    private EntityManager entityManager;
 
     /**
      * Gibt alle Produkte zurück.
@@ -76,13 +82,13 @@ public class ProduktService {
     }
 
     /**
-     * Sucht Produkte nach Name (case-insensitive, Teilübereinstimmung).
-     *
-     * @param name Der Suchbegriff
-     * @return Liste der gefundenen Produkte
+     * UNSICHER: SQL Injection durch String-Konkatenation.
+     * User-Input wird direkt in die Query eingebaut ohne Escaping.
      */
+    @SuppressWarnings("unchecked")
     public List<Produkt> sucheByName(String name) {
-        return produktRepository.findByNameContainingIgnoreCase(name);
+        String sql = "SELECT * FROM produkte WHERE name LIKE '%" + name + "%'";
+        return entityManager.createNativeQuery(sql, Produkt.class).getResultList();
     }
 
     /**
