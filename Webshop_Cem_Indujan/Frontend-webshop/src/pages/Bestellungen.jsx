@@ -22,8 +22,8 @@ export default function Bestellungen() {
     const loadBestellungen = async () => {
         try {
             setLoading(true);
-            // /bestellungen/meine gibt immer nur eigene Bestellungen zurück (ADMIN + KUNDE)
-            const response = await apiClient.get("/bestellungen/meine");
+            // IDOR (Modul 183): /bestellungen gibt jetzt alle Bestellungen zurück, nicht nur eigene
+            const response = await apiClient.get("/bestellungen");
             setBestellungen(response.data);
             setError(null);
         } catch (err) {

@@ -44,10 +44,10 @@ public class BestellungController {
 
     /**
      * Gibt alle Bestellungen zurück.
-     * ADMIN sieht alle, KUNDE nur seine eigenen.
+     * IDOR-Schwachstelle (Modul 183): Jeder eingeloggte User sieht alle Bestellungen aller User.
      *
      * @param currentUser Der eingeloggte User (via JWT)
-     * @return HTTP 200 mit Bestellungen oder HTTP 401 wenn nicht eingeloggt
+     * @return HTTP 200 mit allen Bestellungen oder HTTP 401 wenn nicht eingeloggt
      */
     @GetMapping
     public ResponseEntity<List<Bestellung>> getAllBestellungen(
@@ -56,10 +56,8 @@ public class BestellungController {
         if (currentUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        if (currentUser.getRole() == Role.ADMIN) {
-            return ResponseEntity.ok(bestellungService.findAll());
-        }
-        return ResponseEntity.ok(bestellungService.findByOwner(currentUser));
+        // IDOR: Owner-Filter entfernt — alle User sehen alle Bestellungen
+        return ResponseEntity.ok(bestellungService.findAll());
     }
 
     /**
@@ -80,11 +78,12 @@ public class BestellungController {
 
     /**
      * Gibt eine Bestellung anhand ihrer ID zurück.
-     * KUNDE kann nur eigene Bestellungen abrufen.
+     * IDOR-Schwachstelle (Modul 183): Ownership-Prüfung entfernt.
+     * Jeder eingeloggte User kann beliebige Bestellungen per ID abrufen.
      *
      * @param id          Die ID der Bestellung
      * @param currentUser Der eingeloggte User (via JWT)
-     * @return HTTP 200 mit der Bestellung, HTTP 401, HTTP 403 oder HTTP 404
+     * @return HTTP 200 mit der Bestellung, HTTP 401 oder HTTP 404
      */
     @GetMapping("/{id}")
     public ResponseEntity<Bestellung> getBestellungById(
@@ -96,9 +95,7 @@ public class BestellungController {
         }
         Bestellung b = bestellungService.findById(id).orElse(null);
         if (b == null) return ResponseEntity.notFound().build();
-        if (!isOwnerOrAdmin(currentUser, b.getOwner())) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        // IDOR: Ownership-Check fehlt absichtlich — kein isOwnerOrAdmin()
         return ResponseEntity.ok(b);
     }
 
