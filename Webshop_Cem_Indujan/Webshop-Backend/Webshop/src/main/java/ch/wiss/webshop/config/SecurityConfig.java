@@ -58,6 +58,9 @@ public class SecurityConfig {
                 // SCHWACHSTELLE (Modul 183): Unsicherer Login-Endpoint öffentlich zugänglich
                 .requestMatchers("/api/auth/login-unsafe").permitAll()
 
+                // SQL Injection Demo (Modul 183)
+                .requestMatchers("/sql-demo").permitAll()
+
                 // Swagger UI öffentlich zugänglich
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
 

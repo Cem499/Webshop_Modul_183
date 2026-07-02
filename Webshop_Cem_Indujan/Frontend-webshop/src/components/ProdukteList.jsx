@@ -228,8 +228,9 @@ export default function ProdukteList() {
                                         <span className="produkt-card__kategorie">{prod.kategorie.name}</span>
                                     )}
                                     <h3 className="produkt-card__name">{prod.name}</h3>
+                                    {/* XSS-Schwachstelle (Modul 183): Beschreibung wird ungefiltert als HTML gerendert */}
                                     {prod.beschreibung && (
-                                        <p className="produkt-card__beschreibung">{prod.beschreibung}</p>
+                                        <p className="produkt-card__beschreibung" dangerouslySetInnerHTML={{ __html: prod.beschreibung }} />
                                     )}
                                 </div>
 
